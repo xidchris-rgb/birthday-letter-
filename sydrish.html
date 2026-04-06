@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Letter For You 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Caveat:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f7f2ea;
+    --warm-white: #fdfbf7;
+    --dark: #2c2416;
+    --muted: #9a8f7e;
+    --accent: #c4856a;
+    --green: #4a6a3a;
+    --green-light: #6a8a5a;
+    --petal-pink: #e8b4b0;
+    --sage: #c8d8b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ===== SCENE 1: INTRO ===== */
+  #scene-intro {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 60%, #f0ede6 0%, #e8e2d8 100%);
+    z-index: 100;
+    transition: opacity 1s ease, transform 1s ease;
+    gap: 0;
+  }
+  #scene-intro.hide {
+    opacity: 0; transform: translateY(-30px); pointer-events: none;
+  }
+
+  .intro-decorative-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: repeating-linear-gradient(90deg,
+      #e8b4b0 0px, #e8b4b0 20px,
+      #f5d080 20px, #f5d080 40px,
+      #8eb87a 40px, #8eb87a 60px,
+      #b0cde8 60px, #b0cde8 80px,
+      #e8c4e0 80px, #e8c4e0 100px
+    );
+    opacity: 0.6;
+  }
+
+  .intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 5vw, 2.2rem);
+    color: var(--dark);
+    margin-bottom: 0.3rem;
+    text-align: center;
+    animation: fadeUp 1s ease 0.5s both;
+    letter-spacing: 0.02em;
+  }
+  .intro-sub {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    animation: fadeUp 1s ease 0.9s both;
+  }
+
+  .bike-wrapper {
+    animation: fadeUp 1s ease 0.3s both;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    margin-bottom: 1.2rem;
+  }
+  .bike-wrapper:hover { transform: scale(1.06) rotate(-2deg); }
+  .bike-wrapper svg { width: 180px; height: 130px; }
+
+  .click-hint {
+    font-family: 'Caveat', cursive;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 1rem;
+    animation: pulse 2s infinite, fadeUp 1s ease 1.2s both;
+  }
+
+  /* ===== SCENE 2: RIDING ===== */
+  #scene-riding {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, #e8e2d8 0%, #f0ede6 70%);
+    z-index: 99;
+    display: none;
+    overflow: hidden;
+  }
+  #scene-riding.active { display: block; }
+
+  .road {
+    position: absolute;
+    bottom: 28%;
+    left: 0; right: 0;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--muted) 0, var(--muted) 20px, transparent 20px, transparent 40px);
+    opacity: 0.25;
+  }
+
+  .riding-bike {
+    position: absolute;
+    bottom: calc(28% + 2px);
+    left: -200px;
+    animation: rideAcross 2.8s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+  }
+  .riding-bike svg { width: 100px; height: 75px; }
+
+  .flower-shop-building {
+    position: absolute;
+    bottom: calc(28% + 2px);
+    right: 5%;
+    opacity: 0;
+    animation: shopAppear 0.5s ease 1.5s forwards;
+    cursor: pointer;
+  }
+  .flower-shop-building svg { width: 110px; height: 130px; }
+  .flower-shop-building:hover svg { filter: drop-shadow(0 0 10px rgba(196,133,106,0.6)); }
+
+  .shop-tap-hint {
+    position: static;
+    opacity: 0;
+    animation: shopAppear 0.5s ease 2s forwards, bounce 1.5s ease 2.5s infinite;
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 0.85rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* Responsive riding scene */
+  @media (min-width: 500px) {
+    .riding-bike svg { width: 120px; height: 90px; }
+    .flower-shop-building svg { width: 130px; height: 150px; }
+    .flower-shop-building { right: 8%; }
+  }
+
+  @media (max-width: 400px) {
+    .riding-bike svg { width: 80px; height: 60px; }
+    .flower-shop-building svg { width: 95px; height: 110px; }
+    .flower-shop-building { right: 3%; }
+  }
+
+  .petal {
+    position: absolute;
+    width: 10px; height: 14px;
+    border-radius: 50% 50% 50% 0;
+    opacity: 0;
+    animation: petalFall linear infinite;
+  }
+
+  /* ===== SCENE 3: FLOWER SHOP ===== */
+  #scene-flowers {
+    position: fixed; inset: 0;
+    background: var(--warm-white);
+    z-index: 98;
+    display: none;
+    overflow-y: auto;
+    padding: 2rem 1.5rem 3rem;
+  }
+  #scene-flowers.active { display: block; }
+
+  .back-btn {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: var(--muted);
+    cursor: pointer;
+    border: none; background: none;
+    padding: 0.5rem 0;
+    transition: color 0.2s;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+  .back-btn:hover { color: var(--dark); }
+
+  .shop-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    color: var(--dark);
+    text-align: center;
+    margin-bottom: 0.3rem;
+  }
+  .shop-sub {
+    text-align: center;
+    color: var(--muted);
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .shelf {
+    background: #e0d8c8;
+    border-radius: 4px;
+    height: 6px;
+    margin: 0.5rem 0 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  }
+
+  .flowers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .flower-card {
+    display: flex; flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    animation: fadeUp 0.4s ease both;
+  }
+  .flower-card:hover { transform: translateY(-8px) scale(1.06); }
+
+  .flower-pot {
+    width: 90px; height: 90px;
+    position: relative;
+    margin-bottom: 0.4rem;
+  }
+  .flower-pot svg { width: 100%; height: 100%; }
+
+  .flower-name {
+    font-family: 'Caveat', cursive;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ===== SCENE 4: LETTER ===== */
+  #scene-letter {
+    position: fixed; inset: 0;
+    background: var(--cream);
+    z-index: 97;
+    display: none;
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+  #scene-letter.active { display: block; }
+
+  .letter-back {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: var(--muted);
+    cursor: pointer;
+    border: none; background: none;
+    margin-bottom: 1.5rem;
+    display: block;
+    transition: color 0.2s;
+  }
+  .letter-back:hover { color: var(--dark); }
+
+  .letter-card {
+    background: var(--warm-white);
+    border-radius: 16px;
+    padding: 2.5rem 2rem 2rem;
+    max-width: 420px;
+    margin: 0 auto;
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.04),
+      0 6px 20px rgba(0,0,0,0.09),
+      0 0 0 1px rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  .letter-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--letter-color, var(--accent));
+    border-radius: 16px 16px 0 0;
+  }
+
+  .letter-bouquet-display {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .letter-bouquet-display svg {
+    width: 160px; height: 160px;
+    animation: sway 4s ease-in-out infinite;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1));
+  }
+
+  .letter-greeting {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 1.2rem;
+    text-align: center;
+  }
+  .letter-body {
+    font-family: 'Caveat', cursive;
+    font-size: 1.2rem;
+    color: #3d3527;
+    line-height: 2;
+    margin-bottom: 1rem;
+    white-space: pre-line;
+  }
+  .letter-sign {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--dark);
+    text-align: right;
+    margin-top: 1.5rem;
+  }
+  .letter-heart {
+    display: block;
+    margin-top: 1rem;
+    font-size: 1.4rem;
+    color: var(--letter-color, var(--accent));
+    cursor: pointer;
+    transition: transform 0.3s;
+    width: fit-content;
+  }
+  .letter-heart:hover { transform: scale(1.35); }
+
+  /* continue to cake button */
+  .continue-btn {
+    display: block;
+    max-width: 420px;
+    margin: 1.5rem auto 0;
+    background: var(--letter-color, var(--accent));
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 0.8rem 2rem;
+    font-family: 'Caveat', cursive;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+    text-align: center;
+    animation: pulse 2s infinite;
+  }
+  .continue-btn:hover { transform: scale(1.06); opacity: 0.9; }
+
+  /* music strip */
+  .music-bar {
+    max-width: 420px;
+    margin: 1.5rem auto 0;
+    background: var(--warm-white);
+    border-radius: 12px;
+    padding: 0.9rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: var(--muted);
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+  .music-bar .song-info { flex: 1; }
+  .music-bar .song-title { color: var(--dark); font-size: 1.05rem; display: block; }
+  .music-bar .song-artist { font-size: 0.9rem; opacity: 0.7; }
+  .music-bar .play-btn {
+    background: var(--letter-color, var(--accent));
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s, opacity 0.2s;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .music-bar .play-btn:hover { transform: scale(1.1); opacity: 0.9; }
+  .music-note-eq {
+    display: flex; gap: 2px; align-items: flex-end;
+  }
+  .music-note-eq span {
+    display: block;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    animation: eq 0.8s ease-in-out infinite alternate;
+  }
+  .music-note-eq span:nth-child(1) { height: 8px; animation-delay: 0s; }
+  .music-note-eq span:nth-child(2) { height: 14px; animation-delay: 0.15s; }
+  .music-note-eq span:nth-child(3) { height: 10px; animation-delay: 0.3s; }
+  .music-note-eq span:nth-child(4) { height: 16px; animation-delay: 0.1s; }
+  @keyframes eq {
+    from { transform: scaleY(0.4); }
+    to { transform: scaleY(1); }
+  }
+
+  /* ===== SCENE 5: CAKE ===== */
+  #scene-cake {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 60%, #fdf6f0 0%, #f0ede6 100%);
+    z-index: 96;
+    display: none;
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  #scene-cake.active { display: flex; }
+
+  .cake-container {
+    text-align: center;
+    animation: letterReveal 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  .cake-svg {
+    width: 220px; height: 220px;
+    margin: 0 auto 1.5rem;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.12));
+    animation: sway 4s ease-in-out infinite;
+  }
+
+  .cake-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 6vw, 2.8rem);
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+
+  .cake-sub {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+    color: var(--accent);
+    animation: fadeUp 0.8s ease 0.6s both;
+    margin-bottom: 1rem;
+  }
+
+  .cake-emoji {
+    font-size: 2rem;
+    animation: fadeUp 0.8s ease 0.9s both;
+  }
+
+  .cake-candle-glow {
+    animation: candleGlow 1.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes candleGlow {
+    0% { opacity: 0.7; filter: drop-shadow(0 0 4px #f9ca24); }
+    100% { opacity: 1; filter: drop-shadow(0 0 12px #f5a623); }
+  }
+
+  .cake-back {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: var(--muted);
+    cursor: pointer;
+    border: none; background: none;
+    margin-bottom: 1.5rem;
+    display: block;
+    transition: color 0.2s;
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+  }
+  .cake-back:hover { color: var(--dark); }
+
+  .cake-music-bar {
+    max-width: 420px;
+    width: 100%;
+    margin: 1.5rem auto 0;
+    background: var(--warm-white);
+    border-radius: 12px;
+    padding: 0.9rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: var(--muted);
+    border: 1px solid rgba(0,0,0,0.05);
+    animation: fadeUp 0.8s ease 1.2s both;
+  }
+  .cake-music-bar .song-info { flex: 1; }
+  .cake-music-bar .song-title { color: var(--dark); font-size: 1.05rem; display: block; }
+  .cake-music-bar .song-artist { font-size: 0.9rem; opacity: 0.7; }
+  .cake-music-bar .play-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s, opacity 0.2s;
+    flex-shrink: 0;
+  }
+  .cake-music-bar .play-btn:hover { transform: scale(1.1); opacity: 0.9; }
+
+  /* confetti effect */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    opacity: 0;
+    animation: confettiFall linear forwards;
+    z-index: 9999;
+    pointer-events: none;
+    border-radius: 2px;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 0.5; } 50% { opacity: 1; }
+  }
+  @keyframes rideAcross {
+    0%   { left: -150px; }
+    100% { left: 25%; }
+  }
+  @keyframes shopAppear {
+    to { opacity: 1; }
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-6px); }
+  }
+  @keyframes petalFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 0.7; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+  @keyframes sway {
+    0%,100% { transform: rotate(-2deg); }
+    50%     { transform: rotate(2deg); }
+  }
+  @keyframes letterReveal {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes confettiFall {
+    0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(80vh) rotate(720deg); }
+  }
+
+  .letter-card { animation: letterReveal 0.6s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+  .flower-card:nth-child(1)  { animation-delay: 0.05s; }
+  .flower-card:nth-child(2)  { animation-delay: 0.10s; }
+  .flower-card:nth-child(3)  { animation-delay: 0.15s; }
+  .flower-card:nth-child(4)  { animation-delay: 0.20s; }
+  .flower-card:nth-child(5)  { animation-delay: 0.25s; }
+  .flower-card:nth-child(6)  { animation-delay: 0.30s; }
+  .flower-card:nth-child(7)  { animation-delay: 0.35s; }
+  .flower-card:nth-child(8)  { animation-delay: 0.40s; }
+  .flower-card:nth-child(9)  { animation-delay: 0.45s; }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SCENE 1: INTRO ===== -->
+<div id="scene-intro">
+  <div class="intro-decorative-top"></div>
+
+  <div class="bike-wrapper" id="startBtn">
+    <svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="115" r="38" stroke="#3d3527" stroke-width="3"/>
+      <circle cx="60" cy="115" r="5" fill="#3d3527"/>
+      <line x1="60" y1="77" x2="60" y2="153" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="22" y1="115" x2="98" y2="115" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="33" y1="88" x2="87" y2="142" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="87" y1="88" x2="33" y2="142" stroke="#3d3527" stroke-width="1.5"/>
+      <circle cx="158" cy="115" r="38" stroke="#3d3527" stroke-width="3"/>
+      <circle cx="158" cy="115" r="5" fill="#3d3527"/>
+      <line x1="158" y1="77" x2="158" y2="153" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="120" y1="115" x2="196" y2="115" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="131" y1="88" x2="185" y2="142" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="185" y1="88" x2="131" y2="142" stroke="#3d3527" stroke-width="1.5"/>
+      <path d="M60 115 L100 62 L158 115" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M100 62 L130 115" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M100 62 L116 48" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M100 62 L91 36" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M80 34 L104 34" stroke="#3d3527" stroke-width="4" stroke-linecap="round"/>
+      <path d="M116 48 L126 35" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M119 33 L145 33" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M145 33 Q154 33 154 44" stroke="#3d3527" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <circle cx="118" cy="115" r="14" stroke="#3d3527" stroke-width="2"/>
+      <circle cx="118" cy="115" r="4" fill="#3d3527"/>
+      <rect x="153" y="52" width="30" height="22" rx="3" fill="#d4c4a8" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="153" y1="58" x2="183" y2="58" stroke="#3d3527" stroke-width="1" opacity="0.4"/>
+      <circle cx="160" cy="48" r="6" fill="#e8b4b0" stroke="#3d3527" stroke-width="1"/>
+      <circle cx="160" cy="43" r="4" fill="#f0c0bc"/>
+      <circle cx="156" cy="46" r="3.5" fill="#f4a6a0"/>
+      <line x1="160" y1="54" x2="160" y2="58" stroke="#5a7a4a" stroke-width="1.5"/>
+      <circle cx="172" cy="46" r="6" fill="#f5d080" stroke="#3d3527" stroke-width="1"/>
+      <circle cx="172" cy="41" r="4" fill="#f9ca24"/>
+      <line x1="172" y1="52" x2="172" y2="58" stroke="#5a7a4a" stroke-width="1.5"/>
+      <circle cx="166" cy="44" r="5" fill="#e8c4e0" stroke="#3d3527" stroke-width="1"/>
+      <line x1="166" y1="49" x2="166" y2="58" stroke="#5a7a4a" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <h1 class="intro-title">A little surprise for you</h1>
+  <p class="intro-sub">click the bicycle to begin ✨</p>
+</div>
+
+<!-- ===== SCENE 2: RIDING ===== -->
+<div id="scene-riding">
+  <div class="road"></div>
+  <div id="petalsContainer"></div>
+
+  <div class="riding-bike" id="ridingBike">
+    <svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="115" r="38" stroke="#3d3527" stroke-width="3"/>
+      <circle cx="60" cy="115" r="5" fill="#3d3527"/>
+      <line x1="60" y1="77" x2="60" y2="153" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="22" y1="115" x2="98" y2="115" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="33" y1="88" x2="87" y2="142" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="87" y1="88" x2="33" y2="142" stroke="#3d3527" stroke-width="1.5"/>
+      <circle cx="158" cy="115" r="38" stroke="#3d3527" stroke-width="3"/>
+      <circle cx="158" cy="115" r="5" fill="#3d3527"/>
+      <line x1="158" y1="77" x2="158" y2="153" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="120" y1="115" x2="196" y2="115" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="131" y1="88" x2="185" y2="142" stroke="#3d3527" stroke-width="1.5"/>
+      <line x1="185" y1="88" x2="131" y2="142" stroke="#3d3527" stroke-width="1.5"/>
+      <path d="M60 115 L100 62 L158 115" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M100 62 L130 115" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M100 62 L116 48" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M100 62 L91 36" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M80 34 L104 34" stroke="#3d3527" stroke-width="4" stroke-linecap="round"/>
+      <path d="M116 48 L126 35" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M119 33 L145 33" stroke="#3d3527" stroke-width="3" stroke-linecap="round"/>
+      <path d="M145 33 Q154 33 154 44" stroke="#3d3527" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <circle cx="118" cy="115" r="14" stroke="#3d3527" stroke-width="2"/>
+      <circle cx="118" cy="115" r="4" fill="#3d3527"/>
+      <rect x="153" y="52" width="30" height="22" rx="3" fill="#d4c4a8" stroke="#3d3527" stroke-width="1.5"/>
+      <circle cx="160" cy="48" r="6" fill="#e8b4b0" stroke="#3d3527" stroke-width="1"/>
+      <circle cx="172" cy="46" r="6" fill="#f5d080" stroke="#3d3527" stroke-width="1"/>
+      <circle cx="166" cy="44" r="5" fill="#e8c4e0" stroke="#3d3527" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div class="flower-shop-building" id="shopBuilding">
+    <svg viewBox="0 0 180 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="80" width="160" height="115" fill="#faf8f3" stroke="#3d3527" stroke-width="2.5"/>
+      <path d="M5 75 L175 75 L155 55 L25 55 Z" fill="#e8e0cc" stroke="#3d3527" stroke-width="2"/>
+      <line x1="55" y1="55" x2="35" y2="75" stroke="#c4856a" stroke-width="1.5" opacity="0.5"/>
+      <line x1="80" y1="55" x2="60" y2="75" stroke="#c4856a" stroke-width="1.5" opacity="0.5"/>
+      <line x1="105" y1="55" x2="85" y2="75" stroke="#c4856a" stroke-width="1.5" opacity="0.5"/>
+      <line x1="130" y1="55" x2="110" y2="75" stroke="#c4856a" stroke-width="1.5" opacity="0.5"/>
+      <rect x="40" y="58" width="100" height="22" fill="white" stroke="#3d3527" stroke-width="1.5" rx="2"/>
+      <text x="90" y="73" font-family="serif" font-size="11" fill="#3d3527" text-anchor="middle" font-style="italic">FLOWERS</text>
+      <rect x="65" y="135" width="50" height="60" fill="#e8e0cc" stroke="#3d3527" stroke-width="2" rx="3"/>
+      <circle cx="108" cy="165" r="3" fill="#3d3527"/>
+      <rect x="18" y="95" width="35" height="28" fill="#dde8d0" stroke="#3d3527" stroke-width="1.5" rx="2"/>
+      <rect x="127" y="95" width="35" height="28" fill="#dde8d0" stroke="#3d3527" stroke-width="1.5" rx="2"/>
+      <rect x="8" y="130" width="164" height="5" fill="#c8b89a" stroke="#3d3527" stroke-width="1"/>
+      <g transform="translate(22, 110)">
+        <circle cx="0" cy="-8" r="6" fill="#e8b4b0" stroke="#3d3527" stroke-width="1"/>
+        <circle cx="-5" cy="-12" r="4" fill="#f0c0bc"/>
+        <circle cx="5" cy="-12" r="4" fill="#e0a0a0"/>
+        <line x1="0" y1="-2" x2="0" y2="4" stroke="#5a7a4a" stroke-width="1.5"/>
+      </g>
+      <g transform="translate(155, 110)">
+        <circle cx="0" cy="-8" r="6" fill="#d4c0e8" stroke="#3d3527" stroke-width="1"/>
+        <circle cx="-5" cy="-12" r="4" fill="#c0b0d8"/>
+        <line x1="0" y1="-2" x2="0" y2="4" stroke="#5a7a4a" stroke-width="1.5"/>
+      </g>
+      <g transform="translate(90, 112)">
+        <circle cx="0" cy="-8" r="5" fill="#f5d080" stroke="#3d3527" stroke-width="1"/>
+        <circle cx="-4" cy="-12" r="3.5" fill="#f0c060"/>
+        <circle cx="4" cy="-12" r="3.5" fill="#f8d880"/>
+        <line x1="0" y1="-3" x2="0" y2="4" stroke="#5a7a4a" stroke-width="1.5"/>
+      </g>
+    </svg>
+    <p class="shop-tap-hint">✨ tap to enter!</p>
+  </div>
+</div>
+
+<!-- ===== SCENE 3: FLOWER SHOP ===== -->
+<div id="scene-flowers">
+  <button class="back-btn" id="backToRiding">← back</button>
+  <h2 class="shop-title">Pick her a bouquet 🌸</h2>
+  <p class="shop-sub">tap any to open the letter inside</p>
+  <div class="shelf"></div>
+  <div class="flowers-grid" id="flowersGrid"></div>
+  <div class="shelf" style="margin-top:2rem;"></div>
+</div>
+
+<!-- ===== SCENE 4: LETTER ===== -->
+<div id="scene-letter">
+  <button class="letter-back" id="backToFlowers">← back to flowers</button>
+  <div class="letter-card" id="letterCard">
+    <div class="letter-bouquet-display">
+      <svg id="letterFlowerSVG" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <h3 class="letter-greeting" id="letterGreeting"></h3>
+    <p class="letter-body" id="letterBody"></p>
+    <div class="letter-sign" id="letterSign"></div>
+    <span class="letter-heart" id="letterHeart" onclick="toggleHeart(this)">♡</span>
+  </div>
+
+  <button class="continue-btn" id="continueToCake">continue → 🎂</button>
+
+  <div class="music-bar" id="musicBar">
+    <div class="music-note-eq">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="song-info">
+      <span class="song-title">Panaginip</span>
+      <span class="song-artist">Nicole</span>
+    </div>
+    <button class="play-btn" id="playBtn" onclick="toggleMusic()" title="Pause/Play">⏸</button>
+  </div>
+</div>
+
+<!-- ===== SCENE 5: CAKE ===== -->
+<div id="scene-cake">
+  <button class="cake-back" id="backToLetter">← back</button>
+
+  <div class="cake-container">
+    <svg class="cake-svg cake-candle-glow" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="175" rx="85" ry="12" fill="#e8e0d0" stroke="#3d3527" stroke-width="1.5"/>
+      <rect x="30" y="120" width="140" height="55" rx="8" fill="#f8e8d8" stroke="#3d3527" stroke-width="2"/>
+      <path d="M30 135 Q60 128 100 135 Q140 142 170 135" stroke="#e8b4b0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M30 148 Q60 141 100 148 Q140 155 170 148" stroke="#f5d080" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="50" y="80" width="100" height="45" rx="6" fill="#fff0e8" stroke="#3d3527" stroke-width="2"/>
+      <path d="M50 95 Q75 88 100 95 Q125 102 150 95" stroke="#d4c0e8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M55 80 Q55 72 60 80" fill="#fff0e8" stroke="#3d3527" stroke-width="1"/>
+      <path d="M75 80 Q75 68 80 80" fill="#fff0e8" stroke="#3d3527" stroke-width="1"/>
+      <path d="M120 80 Q120 70 125 80" fill="#fff0e8" stroke="#3d3527" stroke-width="1"/>
+      <path d="M140 80 Q140 74 145 80" fill="#fff0e8" stroke="#3d3527" stroke-width="1"/>
+      <circle cx="70" cy="78" r="6" fill="#e85050" stroke="#3d3527" stroke-width="1"/>
+      <circle cx="70" cy="75" r="2" fill="#60a040"/>
+      <circle cx="100" cy="76" r="7" fill="#e85050" stroke="#3d3527" stroke-width="1"/>
+      <circle cx="100" cy="72" r="2.5" fill="#60a040"/>
+      <circle cx="130" cy="78" r="6" fill="#e85050" stroke="#3d3527" stroke-width="1"/>
+      <circle cx="130" cy="75" r="2" fill="#60a040"/>
+      <rect x="80" y="45" width="5" height="35" rx="2" fill="#f5d080" stroke="#3d3527" stroke-width="1"/>
+      <rect x="97" y="40" width="5" height="40" rx="2" fill="#e8b4b0" stroke="#3d3527" stroke-width="1"/>
+      <rect x="114" y="45" width="5" height="35" rx="2" fill="#d4c0e8" stroke="#3d3527" stroke-width="1"/>
+      <ellipse cx="82.5" cy="40" rx="4" ry="7" fill="#f9ca24" opacity="0.9"/>
+      <ellipse cx="82.5" cy="38" rx="2" ry="4" fill="#ff8c00"/>
+      <ellipse cx="99.5" cy="35" rx="4" ry="7" fill="#f9ca24" opacity="0.9"/>
+      <ellipse cx="99.5" cy="33" rx="2" ry="4" fill="#ff8c00"/>
+      <ellipse cx="116.5" cy="40" rx="4" ry="7" fill="#f9ca24" opacity="0.9"/>
+      <ellipse cx="116.5" cy="38" rx="2" ry="4" fill="#ff8c00"/>
+      <circle cx="60" cy="105" r="2" fill="#f5d080" opacity="0.6"/>
+      <circle cx="140" cy="100" r="2" fill="#e8b4b0" opacity="0.6"/>
+      <circle cx="85" cy="140" r="2" fill="#d4c0e8" opacity="0.6"/>
+      <circle cx="115" cy="155" r="2" fill="#f5d080" opacity="0.6"/>
+    </svg>
+
+    <h2 class="cake-title">Happy Birthday! 🎉</h2>
+    <p class="cake-sub">wishing you all the love and joy in the world ✨</p>
+    <div class="cake-emoji">🎂🎈🎁💖</div>
+  </div>
+
+  <div class="cake-music-bar">
+    <div class="music-note-eq">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="song-info">
+      <span class="song-title">Panaginip</span>
+      <span class="song-artist">Nicole</span>
+    </div>
+    <button class="play-btn" onclick="toggleMusic()" title="Pause/Play">⏸</button>
+  </div>
+</div>
+
+<!-- Audio -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://files.catbox.moe/g7oe1d.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ===== BOUQUET SVG FUNCTIONS =====
+
+function leafBase() {
+  return `
+    <g opacity="0.9">
+      <path d="M90 160 Q70 140 55 120" stroke="#3d6e30" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="70" cy="138" rx="9" ry="6" fill="#4a7a3a" transform="rotate(-30 70 138)"/>
+      <ellipse cx="60" cy="127" rx="8" ry="5.5" fill="#3d6e30" transform="rotate(-40 60 127)"/>
+      <ellipse cx="52" cy="117" rx="7" ry="5" fill="#4a7a3a" transform="rotate(-50 52 117)"/>
+      <path d="M110 160 Q130 140 148 118" stroke="#3d6e30" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="130" cy="138" rx="9" ry="6" fill="#4a7a3a" transform="rotate(30 130 138)"/>
+      <ellipse cx="140" cy="127" rx="8" ry="5.5" fill="#3d6e30" transform="rotate(40 140 127)"/>
+      <ellipse cx="148" cy="118" rx="7" ry="5" fill="#4a7a3a" transform="rotate(50 148 118)"/>
+      <path d="M85 165 Q82 155 80 140" stroke="#5a7a4a" stroke-width="2" fill="none"/>
+      <path d="M100 165 Q100 155 100 140" stroke="#5a7a4a" stroke-width="2" fill="none"/>
+      <path d="M115 165 Q118 155 120 140" stroke="#5a7a4a" stroke-width="2" fill="none"/>
+      <path d="M95 165 Q88 155 75 130" stroke="#5a7a4a" stroke-width="2" fill="none"/>
+      <path d="M105 165 Q112 155 125 130" stroke="#5a7a4a" stroke-width="2" fill="none"/>
+      <path d="M80 165 Q100 170 120 165" stroke="#e8b4b0" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>`;
+}
+
+function drawBouquetRose(c1, c2) {
+  return `<svg viewBox="0 0 200 200" fill="none">${leafBase()}
+    <circle cx="100" cy="75" r="24" fill="${c1}" stroke="#2c2416" stroke-width="1.5"/>
+    <circle cx="78" cy="90" r="20" fill="${c2}" stroke="#2c2416" stroke-width="1.5"/>
+    <circle cx="122" cy="90" r="20" fill="${c1}" stroke="#2c2416" stroke-width="1.5"/>
+    <circle cx="100" cy="68" r="14" fill="${c2}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="100" cy="72" r="10" fill="${c1}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="100" cy="70" r="6" fill="${c2}" opacity="0.8"/>
+    <circle cx="76" cy="84" r="12" fill="${c1}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="76" cy="87" r="8" fill="${c2}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="123" cy="84" r="12" fill="${c2}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="123" cy="87" r="8" fill="${c1}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="60" cy="112" r="12" fill="#f5d080" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="60" cy="112" r="6" fill="#f9ca24"/>
+    <circle cx="140" cy="112" r="10" fill="#e8c4e0" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="140" cy="112" r="5" fill="#d4a0d0"/></svg>`;
+}
+
+function drawBouquetSunflower(c1, c2) {
+  let petals = '';
+  for (let i = 0; i < 14; i++) {
+    const a = (i * 360/14) * Math.PI/180;
+    const px = 100 + Math.cos(a) * 26, py = 72 + Math.sin(a) * 26;
+    petals += `<ellipse cx="${px}" cy="${py}" rx="7" ry="11" fill="${c1}" stroke="#2c2416" stroke-width="1" transform="rotate(${i*360/14} ${px} ${py})"/>`;
+  }
+  return `<svg viewBox="0 0 200 200" fill="none">${leafBase()}${petals}
+    <circle cx="100" cy="72" r="20" fill="#7B4F2E" stroke="#2c2416" stroke-width="2"/>
+    <circle cx="100" cy="72" r="14" fill="#5c3820"/>
+    <circle cx="70" cy="108" r="16" fill="#e8b4b0" stroke="#2c2416" stroke-width="1.5"/>
+    <circle cx="70" cy="104" r="10" fill="#f0c0bc"/>
+    <circle cx="130" cy="108" r="16" fill="#d4c0e8" stroke="#2c2416" stroke-width="1.5"/>
+    <circle cx="130" cy="104" r="10" fill="#c0b0d8"/>
+    <circle cx="100" cy="118" r="13" fill="#f4a6a0" stroke="#2c2416" stroke-width="1.5"/></svg>`;
+}
+
+function drawBouquetPeony(c1, c2) {
+  return `<svg viewBox="0 0 200 200" fill="none">${leafBase()}
+    <circle cx="100" cy="72" r="30" fill="${c1}" stroke="#2c2416" stroke-width="1.5"/>
+    <circle cx="90" cy="62" r="20" fill="${c2}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="110" cy="62" r="20" fill="${c1}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="100" cy="58" r="16" fill="${c2}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="100" cy="62" r="11" fill="${c1}"/>
+    <circle cx="100" cy="60" r="7" fill="${c2}" opacity="0.8"/>
+    <ellipse cx="78" cy="80" rx="18" ry="14" fill="${c2}" stroke="#2c2416" stroke-width="1" transform="rotate(-15 78 80)"/>
+    <ellipse cx="122" cy="80" rx="18" ry="14" fill="${c1}" stroke="#2c2416" stroke-width="1" transform="rotate(15 122 80)"/>
+    <circle cx="62" cy="112" r="11" fill="#f5d080" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="138" cy="110" r="11" fill="#e8c4e0" stroke="#2c2416" stroke-width="1"/></svg>`;
+}
+
+function drawBouquetAnemone(c1, c2) {
+  let petals = '';
+  for (let i = 0; i < 6; i++) {
+    const a = (i * 60) * Math.PI/180;
+    const px = 100 + Math.cos(a) * 22, py = 72 + Math.sin(a) * 22;
+    petals += `<ellipse cx="${px}" cy="${py}" rx="13" ry="18" fill="${c1}" stroke="#2c2416" stroke-width="1.5" transform="rotate(${i*60} ${px} ${py})"/>`;
+  }
+  return `<svg viewBox="0 0 200 200" fill="none">${leafBase()}${petals}
+    <circle cx="100" cy="72" r="14" fill="#2c2416"/>
+    <circle cx="100" cy="72" r="9" fill="#1a1610"/>
+    <circle cx="68" cy="108" r="16" fill="${c2}" stroke="#2c2416" stroke-width="1.5"/>
+    <circle cx="68" cy="108" r="9" fill="#2c2416"/>
+    <circle cx="132" cy="108" r="16" fill="#f5d080" stroke="#2c2416" stroke-width="1.5"/>
+    <circle cx="132" cy="108" r="9" fill="#2c2416"/></svg>`;
+}
+
+function drawBouquetCosmos(c1, c2) {
+  const make = (cx, cy, r, a, b) => {
+    let o = '';
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * 45) * Math.PI/180;
+      const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
+      o += `<ellipse cx="${px}" cy="${py}" rx="9" ry="15" fill="${i%2===0?a:b}" stroke="#2c2416" stroke-width="1" transform="rotate(${i*45} ${px} ${py})"/>`;
+    }
+    o += `<circle cx="${cx}" cy="${cy}" r="8" fill="#f9ca24" stroke="#2c2416" stroke-width="1"/>`;
+    return o;
+  };
+  return `<svg viewBox="0 0 200 200" fill="none">${leafBase()}
+    ${make(100, 70, 22, c1, c2)}${make(70, 108, 16, c2, c1)}${make(130, 108, 16, '#e8b4b0', '#f4a6a0')}
+    <circle cx="100" cy="122" r="12" fill="#e8c4e0" stroke="#2c2416" stroke-width="1.5"/>
+    <circle cx="100" cy="122" r="6" fill="#f9ca24"/></svg>`;
+}
+
+function drawBouquetCarnation(c1, c2) {
+  const ruffle = (cx, cy, r, col) => {
+    let p = '';
+    for (let i = 0; i < 16; i++) {
+      const a = (i * 22.5) * Math.PI/180;
+      const px = cx + Math.cos(a) * (r * 0.7), py = cy + Math.sin(a) * (r * 0.7);
+      p += `<ellipse cx="${px}" cy="${py}" rx="${r*0.55}" ry="${r*0.4}" fill="${col}" stroke="#2c2416" stroke-width="0.8" opacity="0.9" transform="rotate(${i*22.5} ${px} ${py})"/>`;
+    }
+    return `${p}<circle cx="${cx}" cy="${cy}" r="${r*0.45}" fill="${col}" stroke="#2c2416" stroke-width="1"/>`;
+  };
+  return `<svg viewBox="0 0 200 200" fill="none">${leafBase()}
+    ${ruffle(100, 70, 28, c1)}${ruffle(72, 108, 20, c2)}${ruffle(128, 108, 20, c1)}${ruffle(100, 122, 17, '#e8c4e0')}</svg>`;
+}
+
+function drawBouquet(c1, c2, type) {
+  const map = { rose: drawBouquetRose, sunflower: drawBouquetSunflower, peony: drawBouquetPeony, anemone: drawBouquetAnemone, cosmos: drawBouquetCosmos, carnation: drawBouquetCarnation };
+  return (map[type] || drawBouquetRose)(c1, c2);
+}
+
+// Mini flowers for cards
+function miniLeaf() {
+  return `<g>
+    <path d="M45 90 Q35 75 28 62" stroke="#3d6e30" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="36" cy="73" rx="7" ry="4.5" fill="#4a7a3a" transform="rotate(-35 36 73)"/>
+    <ellipse cx="29" cy="63" rx="6" ry="4" fill="#3d6e30" transform="rotate(-45 29 63)"/>
+    <path d="M55 90 Q65 75 72 62" stroke="#3d6e30" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="64" cy="73" rx="7" ry="4.5" fill="#4a7a3a" transform="rotate(35 64 73)"/>
+    <ellipse cx="71" cy="63" rx="6" ry="4" fill="#3d6e30" transform="rotate(45 71 63)"/>
+    <path d="M42 92 Q40 86 38 78" stroke="#5a7a4a" stroke-width="1.5" fill="none"/>
+    <path d="M50 92 Q50 86 50 78" stroke="#5a7a4a" stroke-width="1.5" fill="none"/>
+    <path d="M58 92 Q60 86 62 78" stroke="#5a7a4a" stroke-width="1.5" fill="none"/>
+    <path d="M38 92 Q50 96 62 92" stroke="#e8b4b0" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+
+function miniRose(c1, c2) {
+  return `${miniLeaf()}<circle cx="50" cy="42" r="18" fill="${c1}" stroke="#2c2416" stroke-width="1.2"/>
+    <circle cx="44" cy="37" r="12" fill="${c2}" stroke="#2c2416" stroke-width="1"/><circle cx="56" cy="37" r="12" fill="${c1}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="50" cy="34" r="9" fill="${c2}" stroke="#2c2416" stroke-width="0.8"/><circle cx="50" cy="36" r="5" fill="${c1}"/>
+    <circle cx="35" cy="64" r="8" fill="#f5d080" stroke="#2c2416" stroke-width="1"/><circle cx="65" cy="64" r="8" fill="#e8c4e0" stroke="#2c2416" stroke-width="1"/>`;
+}
+
+function miniSunflower(c1) {
+  let p = '';
+  for (let i = 0; i < 12; i++) { const a = (i*30)*Math.PI/180; const px=50+Math.cos(a)*19, py=40+Math.sin(a)*19;
+    p += `<ellipse cx="${px}" cy="${py}" rx="5.5" ry="9" fill="${c1}" stroke="#2c2416" stroke-width="0.8" transform="rotate(${i*30} ${px} ${py})"/>`; }
+  return `${miniLeaf()}${p}<circle cx="50" cy="40" r="14" fill="#7B4F2E" stroke="#2c2416" stroke-width="1.5"/><circle cx="50" cy="40" r="9" fill="#5c3820"/>
+    <circle cx="32" cy="66" r="8" fill="#e8b4b0" stroke="#2c2416" stroke-width="1"/><circle cx="68" cy="66" r="8" fill="#d4c0e8" stroke="#2c2416" stroke-width="1"/>`;
+}
+
+function miniPeony(c1, c2) {
+  return `${miniLeaf()}<circle cx="50" cy="42" r="22" fill="${c1}" stroke="#2c2416" stroke-width="1.2"/>
+    <circle cx="43" cy="34" r="15" fill="${c2}" stroke="#2c2416" stroke-width="1"/><circle cx="57" cy="34" r="15" fill="${c1}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="50" cy="30" r="12" fill="${c2}" stroke="#2c2416" stroke-width="0.8"/><circle cx="50" cy="34" r="8" fill="${c1}"/>
+    <circle cx="34" cy="65" r="7" fill="#f5d080" stroke="#2c2416" stroke-width="1"/><circle cx="66" cy="65" r="7" fill="#e8c4e0" stroke="#2c2416" stroke-width="1"/>`;
+}
+
+function miniAnemone(c1, c2) {
+  let p = '';
+  for (let i = 0; i < 6; i++) { const a = (i*60)*Math.PI/180; const px=50+Math.cos(a)*16, py=40+Math.sin(a)*16;
+    p += `<ellipse cx="${px}" cy="${py}" rx="10" ry="14" fill="${c1}" stroke="#2c2416" stroke-width="1" transform="rotate(${i*60} ${px} ${py})"/>`; }
+  return `${miniLeaf()}${p}<circle cx="50" cy="40" r="10" fill="#1a1610"/><circle cx="50" cy="40" r="6" fill="#0e0c08"/>
+    <circle cx="32" cy="65" r="7" fill="${c2}" stroke="#2c2416" stroke-width="1"/><circle cx="32" cy="65" r="4" fill="#1a1610"/>
+    <circle cx="68" cy="65" r="7" fill="#f5d080" stroke="#2c2416" stroke-width="1"/><circle cx="68" cy="65" r="4" fill="#1a1610"/>`;
+}
+
+function miniCosmos(c1, c2) {
+  let p = '';
+  for (let i = 0; i < 8; i++) { const a = (i*45)*Math.PI/180; const px=50+Math.cos(a)*16, py=40+Math.sin(a)*16;
+    p += `<ellipse cx="${px}" cy="${py}" rx="7" ry="12" fill="${i%2===0?c1:c2}" stroke="#2c2416" stroke-width="0.8" transform="rotate(${i*45} ${px} ${py})"/>`; }
+  return `${miniLeaf()}${p}<circle cx="50" cy="40" r="7" fill="#f9ca24" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="33" cy="65" r="7" fill="${c2}" stroke="#2c2416" stroke-width="1"/><circle cx="67" cy="65" r="7" fill="#e8b4b0" stroke="#2c2416" stroke-width="1"/>`;
+}
+
+function miniCarnation(c1, c2) {
+  let r = '';
+  for (let i = 0; i < 12; i++) { const a = (i*30)*Math.PI/180; const px=50+Math.cos(a)*12.6, py=40+Math.sin(a)*12.6;
+    r += `<ellipse cx="${px}" cy="${py}" rx="9" ry="7" fill="${i%2===0?c1:c2}" stroke="#2c2416" stroke-width="0.8" opacity="0.9" transform="rotate(${i*30} ${px} ${py})"/>`; }
+  return `${miniLeaf()}${r}<circle cx="50" cy="40" r="10" fill="${c1}" stroke="#2c2416" stroke-width="1"/>
+    <circle cx="33" cy="65" r="7" fill="${c2}" stroke="#2c2416" stroke-width="1"/><circle cx="67" cy="65" r="7" fill="#e8c4e0" stroke="#2c2416" stroke-width="1"/>`;
+}
+
+function miniFlower(type, c1, c2) {
+  const map = { rose: miniRose, sunflower: miniSunflower, peony: miniPeony, anemone: miniAnemone, cosmos: miniCosmos, carnation: miniCarnation };
+  return (map[type] || miniRose)(c1, c2);
+}
+
+// ===== FLOWER DATA =====
+const flowers = [
+  { name: "Pink Peonies", color: "#d4708a", accentColor: "#f0b0c8", type: "peony",
+    greeting: "My Dearest,", sign: "Entirely, forever yours ♡",
+    body: `Today is the day you came into this world, and I don't think I've ever been more grateful for something that had nothing to do with me.
+
+I don't know what I did to deserve knowing you. To be someone you call. To be someone you let in. Every time I think about it, something in my chest tightens — the way it does when something is so beautiful it almost hurts.
+
+You carry so much grace and you don't even see it. The way you laugh. The way you love. The way you make people feel seen without even trying.
+
+I just want you to know: you are the kind of person who changes things. You changed something in me.
+
+I hope this year holds everything you deserve — which is so, so much more than you allow yourself to want.` },
+  { name: "Red Roses", color: "#c0392b", accentColor: "#e74c3c", type: "rose",
+    greeting: "My One and Only,", sign: "Burning with love ♡",
+    body: `There are moments that split your life into before and after. Meeting you was one of those moments for me. I didn't realize it right away — but looking back now, everything before you feels like I was only half awake.
+
+You are the reason I notice things more. The color of the sky just after sunset. The way certain songs feel like whole memories. How quiet Sunday mornings can hold so much.
+
+I love you not just for who you are, but for who I become when I'm near you.
+
+I want you to feel every bit of the love I carry for you. It's a lot. It's the kind that doesn't fit neatly into words.
+
+But I hope this comes close.` },
+  { name: "Yellow Sunflower", color: "#e6a020", accentColor: "#f5c842", type: "sunflower",
+    greeting: "My Sunshine,", sign: "Warmly and always ♡",
+    body: `You are the kind of person that makes a room lighter just by walking in. I've watched it happen. Faces soften. People smile easier. Something shifts.
+
+I think about all the ordinary days you've turned golden just by being in them — and I realize that's not a small thing. That's everything.
+
+I want you to celebrate yourself the way everyone around you already does. Loudly. Joyfully. Without apology.
+
+You deserve a day that feels as bright as you are. You deserve a life that feels that way, too.
+
+The world is genuinely better because you're in it.` },
+  { name: "Lavender Anemone", color: "#9b59b6", accentColor: "#c39bd3", type: "anemone",
+    greeting: "My Dream,", sign: "Enchantedly yours ♡",
+    body: `Some people come into your life quietly, and you don't notice how much space they've taken up until you try to imagine living without them — and you simply can't.
+
+That's what you are to me. Something I didn't know I needed until suddenly I couldn't imagine being without.
+
+You are rare in the truest sense. The kind of rare that makes people catch their breath. I catch mine around you more than I will ever admit.
+
+I hope today feels magical — because you make ordinary things feel that way, and you deserve to have that feeling given back to you.
+
+What a gift it is to know you.` },
+  { name: "Pink Cosmos", color: "#e8749a", accentColor: "#f4a0c0", type: "cosmos",
+    greeting: "My Gentle Heart,", sign: "Softly, completely in love ♡",
+    body: `I've been trying to find the right words for a while now, and I keep coming back to the same simple truth: you matter to me in a way that's hard to explain but impossible to ignore.
+
+It's in the way I think of you in the middle of unrelated things. The way I want to tell you things first. The way being near you feels like breathing easier.
+
+You love people so fully and ask for so little in return. I hope you let yourself be loved that completely — because you've earned it a hundred times over.
+
+I am so glad you were born.` },
+  { name: "Coral Carnation", color: "#e17055", accentColor: "#fd79a8", type: "carnation",
+    greeting: "My Favorite Person,", sign: "Head over heels ♡",
+    body: `Of all the things I could say today, I keep coming back to this: I am so lucky.
+
+Lucky that somewhere in this enormous, complicated world, our paths crossed. Lucky that you let me in. Lucky that I get to know your laugh, your weird little habits, the way your voice sounds when you're trying not to cry.
+
+Every version of you I've gotten to witness has been a privilege. And I can't wait to see every version that's still to come.
+
+I want you to know: being someone who knows you is one of the best things about me.
+
+Here's to everything that's still ahead — I hope it's beautiful, and I hope I'm there for it.` },
+  { name: "Blush Peonies", color: "#f4a6a0", accentColor: "#f8c8c5", type: "peony",
+    greeting: "My Softest Love,", sign: "Tenderly yours ♡",
+    body: `I want to tell you something I don't say enough:
+
+I notice you. The small things. The way you try so hard even when you're tired. The way you take care of others before you think to take care of yourself. The courage it takes to be soft in a world that sometimes doesn't deserve it.
+
+I see all of it. And it is beautiful.
+
+Please rest. Please let yourself be celebrated. Please receive love the way you give it: openly, generously, without condition.
+
+You deserve oceans of it. Truly. From the very bottom of my heart.` },
+  { name: "Purple Cosmos", color: "#8e44ad", accentColor: "#af7ac5", type: "cosmos",
+    greeting: "My Whole World,", sign: "Deeply and completely ♡",
+    body: `Do you know what I think about sometimes? How different everything would be if I had never met you. How many mornings would have passed unnoticed. How many ordinary moments would have stayed ordinary.
+
+You have a way of making things matter more. Of making me want to pay attention.
+
+I don't always say it the right way. But I hope you feel it — the enormity of what you mean to me. It doesn't fit neatly in a letter, or a conversation, or a year. It's the kind of thing that just keeps growing.
+
+Today is the day you were born, and I am grateful for it more than you know.
+
+I love you.` },
+  { name: "Peach Roses", color: "#f0b27a", accentColor: "#f8c471", type: "rose",
+    greeting: "My Sweet Love,", sign: "Peacefully, endlessly yours ♡",
+    body: `There's a kind of love that's quiet. That doesn't announce itself. That shows up in small, steady ways and stays even when things are difficult.
+
+That's what I feel for you. Something consistent. Something that doesn't waver.
+
+You make love feel easy and real and safe. And I know that's a rare gift — rarer than I even knew to look for before you.
+
+I hope you feel every bit of this. The warmth of it. The steadiness. The depth of how much you are loved.
+
+My sweetest. Thank you for existing.` }
+];
+
+// ===== BUILD FLOWER GRID =====
+function buildFlowerGrid() {
+  const grid = document.getElementById('flowersGrid');
+  flowers.forEach((f, i) => {
+    const card = document.createElement('div');
+    card.className = 'flower-card';
+    card.innerHTML = `
+      <div class="flower-pot">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${miniFlower(f.type, f.color, f.accentColor)}
+        </svg>
+      </div>
+      <span class="flower-name">${f.name}</span>`;
+    card.onclick = () => openLetter(i);
+    grid.appendChild(card);
+  });
+}
+
+// ===== SCENES =====
+let currentFlower = 0;
+
+function hideAllScenes() {
+  document.querySelectorAll('[id^="scene-"]').forEach(s => s.classList.remove('active'));
+}
+
+document.getElementById('startBtn').onclick = () => {
+  document.getElementById('scene-intro').classList.add('hide');
+  document.getElementById('scene-riding').classList.add('active');
+  spawnPetals();
+  startMusic();
+};
+
+document.getElementById('shopBuilding').onclick = () => {
+  document.getElementById('scene-riding').classList.remove('active');
+  document.getElementById('scene-flowers').classList.add('active');
+};
+
+document.getElementById('backToRiding').onclick = () => {
+  hideAllScenes();
+  document.getElementById('scene-intro').classList.remove('hide');
+};
+
+function openLetter(idx) {
+  currentFlower = idx;
+  const f = flowers[idx];
+  document.documentElement.style.setProperty('--letter-color', f.color);
+  document.getElementById('letterGreeting').textContent = f.greeting;
+  document.getElementById('letterBody').textContent = f.body;
+  document.getElementById('letterSign').textContent = f.sign;
+  document.getElementById('letterHeart').style.color = f.color;
+  document.getElementById('letterHeart').textContent = '♡';
+  document.querySelector('#musicBar .play-btn').style.background = f.color;
+  document.getElementById('continueToCake').style.background = f.color;
+  document.querySelectorAll('#musicBar .music-note-eq span').forEach(s => s.style.background = f.color);
+
+  const svg = document.getElementById('letterFlowerSVG');
+  svg.innerHTML = drawBouquet(f.color, f.accentColor, f.type);
+
+  document.getElementById('scene-flowers').classList.remove('active');
+  document.getElementById('scene-letter').classList.add('active');
+
+  launchConfetti(f.color, f.accentColor);
+
+  const card = document.getElementById('letterCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = '';
+}
+
+document.getElementById('backToFlowers').onclick = () => {
+  document.getElementById('scene-letter').classList.remove('active');
+  document.getElementById('scene-flowers').classList.add('active');
+};
+
+document.getElementById('continueToCake').onclick = () => {
+  document.getElementById('scene-letter').classList.remove('active');
+  document.getElementById('scene-cake').classList.add('active');
+  launchConfetti('#f5d080', '#e8b4b0');
+  setTimeout(() => launchConfetti('#d4c0e8', '#f4a6a0'), 500);
+  setTimeout(() => launchConfetti('#8eb87a', '#f9ca24'), 1000);
+};
+
+document.getElementById('backToLetter').onclick = () => {
+  document.getElementById('scene-cake').classList.remove('active');
+  document.getElementById('scene-letter').classList.add('active');
+};
+
+function toggleHeart(el) {
+  const f = flowers[currentFlower];
+  if (el.textContent === '♡') {
+    el.textContent = '♥';
+    el.style.color = f.color;
+    el.style.transform = 'scale(1.5)';
+    setTimeout(() => el.style.transform = '', 300);
+    launchConfetti(f.color, f.accentColor);
+  } else {
+    el.textContent = '♡';
+  }
+}
+
+// ===== CONFETTI =====
+function launchConfetti(c1, c2) {
+  const colors = [c1, c2, '#f5d080', '#e8b4b0', '#d4c0e8', '#8eb87a'];
+  for (let i = 0; i < 28; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.cssText = `
+        left: ${20 + Math.random() * 60}%;
+        top: ${10 + Math.random() * 20}%;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        animation-duration: ${1.5 + Math.random() * 1.5}s;
+        animation-delay: ${Math.random() * 0.4}s;
+        transform: rotate(${Math.random() * 360}deg);
+        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        width: ${6 + Math.random() * 6}px;
+        height: ${6 + Math.random() * 6}px;`;
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 3000);
+    }, i * 30);
+  }
+}
+
+// ===== PETALS =====
+function spawnPetals() {
+  const container = document.getElementById('petalsContainer');
+  const colors = ['#e8b4b0','#f5d080','#d4c0e8','#c0d8c0','#f4a6a0','#c8d4f8'];
+  for (let i = 0; i < 14; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.style.cssText = `
+        left: ${Math.random()*100}%;
+        background: ${colors[Math.floor(Math.random()*colors.length)]};
+        animation-duration: ${3+Math.random()*4}s;
+        animation-delay: ${Math.random()*3}s;
+        width: ${8+Math.random()*8}px;
+        height: ${12+Math.random()*8}px;
+        transform: rotate(${Math.random()*360}deg);`;
+      container.appendChild(p);
+    }, i * 200);
+  }
+}
+
+buildFlowerGrid();
+
+// ===== AUDIO =====
+const bgMusic = document.getElementById('bgMusic');
+bgMusic.volume = 0.7;
+let musicOn = true;
+
+function startMusic() {
+  bgMusic.play().catch(() => {});
+}
+
+function toggleMusic() {
+  const btns = document.querySelectorAll('.play-btn');
+  if (musicOn) {
+    bgMusic.pause();
+    btns.forEach(b => b.textContent = '▶');
+    musicOn = false;
+  } else {
+    bgMusic.play();
+    btns.forEach(b => b.textContent = '⏸');
+    musicOn = true;
+  }
+}
+
+document.addEventListener('click', function tryPlay() {
+  startMusic();
+  document.removeEventListener('click', tryPlay);
+}, { once: true });
+</script>
+
+</body>
+</html>
